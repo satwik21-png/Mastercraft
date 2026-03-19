@@ -1,0 +1,230 @@
+/* ============================================================
+   GLOBAL RESET & BASE
+============================================================ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none;}
+body{font-family:'Courier New',Courier,monospace;user-select:none;-webkit-user-select:none;}
+
+/* ============================================================
+   ORIENTATION LOCK — shown in portrait mode via CSS media query
+============================================================ */
+#orient{
+  display:none;position:fixed;inset:0;z-index:99999;
+  background:#0d0d1a;justify-content:center;align-items:center;
+  flex-direction:column;color:#fff;text-align:center;gap:14px;
+}
+#orient .ico{font-size:72px;animation:rotAnim 2.5s ease-in-out infinite;}
+@keyframes rotAnim{0%,30%{transform:rotate(0deg);}60%,100%{transform:rotate(-90deg);}}
+@media(orientation:portrait){#orient{display:flex;}}
+
+/* ============================================================
+   GAME CANVAS
+============================================================ */
+#c{display:block;width:100vw;height:100vh;position:fixed;top:0;left:0;}
+
+/* ============================================================
+   LOADING SCREEN
+============================================================ */
+#loading{
+  position:fixed;inset:0;z-index:9000;background:#0a0a0f;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;
+}
+#loading h1{font-size:38px;letter-spacing:8px;color:#6fcf40;text-shadow:0 0 20px #3a8010;}
+#loading .sub{font-size:12px;color:#555;letter-spacing:3px;}
+#lbar{width:260px;height:14px;border:2px solid #333;border-radius:7px;overflow:hidden;background:#111;}
+#lfill{height:100%;background:linear-gradient(90deg,#2a6010,#6fcf40);width:0%;transition:width .2s;}
+#ltxt{font-size:11px;color:#444;letter-spacing:1px;}
+
+/* ============================================================
+   SHARED MENU BUTTON
+============================================================ */
+.mbtn{
+  background:#2d5c1a;color:#fff;font-family:inherit;font-size:17px;font-weight:700;
+  border:2px solid #1a3a0a;border-bottom:5px solid #0a1a02;border-radius:5px;
+  padding:11px 32px;min-width:210px;cursor:pointer;letter-spacing:2px;
+  transition:filter .1s,transform .1s;display:block;text-align:center;
+}
+.mbtn:hover{filter:brightness(1.15);}
+.mbtn:active{transform:translateY(3px);border-bottom-width:2px;}
+
+/* ============================================================
+   START MENU
+============================================================ */
+#startmenu{
+  display:none;position:fixed;inset:0;z-index:8000;
+  background:linear-gradient(175deg,#0a1a30 0%,#1a4a80 25%,#87ceeb 50%,#4a9a20 70%,#2a6010 100%);
+  flex-direction:column;justify-content:center;align-items:center;gap:10px;
+}
+.title{
+  font-size:54px;font-weight:900;letter-spacing:8px;
+  color:#fff;text-shadow:5px 5px 0 #111,−2px −2px 0 #111,3px −2px 0 #111,−2px 3px 0 #111;
+  margin-bottom:8px;
+}
+.title-shadow{text-shadow:5px 5px 0 #0a2a00,-2px -2px 0 #0a2a00,3px -2px 0 #0a2a00,-2px 3px 0 #0a2a00;}
+.edition{font-size:13px;color:rgba(255,255,255,.65);letter-spacing:4px;margin-bottom:24px;}
+
+/* ============================================================
+   OVERLAY PANELS (pause, settings, inventory)
+============================================================ */
+.ovlay{
+  display:none;position:fixed;inset:0;z-index:7000;
+  background:rgba(0,0,0,.7);justify-content:center;align-items:center;
+  pointer-events:all;
+}
+.panel{
+  background:rgba(12,12,18,.96);border:2px solid #3a3a4a;border-radius:12px;
+  padding:26px 28px;min-width:270px;max-width:92vw;text-align:center;color:#fff;
+}
+.panel h2{font-size:24px;letter-spacing:4px;margin-bottom:20px;color:#8de050;}
+.row{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:10px 0;font-size:14px;color:#ccc;gap:10px;
+}
+.row input[type=range]{flex:1;accent-color:#6fcf40;}
+.row span.val{min-width:24px;text-align:right;color:#6fcf40;}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:#6fcf40;cursor:pointer;}
+.sep{height:1px;background:#2a2a3a;margin:14px 0;}
+
+/* ============================================================
+   HUD (heads-up display — shown while playing)
+============================================================ */
+#hud{display:none;position:fixed;inset:0;z-index:400;pointer-events:none;}
+
+/* Crosshair */
+#xhair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;}
+#xhair::before,#xhair::after{content:'';position:absolute;background:rgba(255,255,255,.85);}
+#xhair::before{width:2px;height:22px;left:10px;top:0;}
+#xhair::after{width:22px;height:2px;left:0;top:10px;}
+
+/* Hotbar */
+#hotbar{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  display:flex;gap:3px;background:rgba(0,0,0,.6);padding:4px;
+  border-radius:8px;border:2px solid rgba(255,255,255,.2);
+}
+.hslot{
+  width:50px;height:50px;border:2px solid rgba(255,255,255,.25);border-radius:4px;
+  background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;pointer-events:all;position:relative;
+}
+.hslot.active{border-color:#fff;background:rgba(255,255,255,.15);box-shadow:0 0 8px rgba(255,255,255,.3);}
+.hslot canvas{width:36px;height:36px;image-rendering:pixelated;}
+.hslot .scount{
+  position:absolute;bottom:2px;right:4px;font-size:9px;color:#fff;
+  text-shadow:1px 1px 0 #000;line-height:1;
+}
+
+/* Status bars (health, hunger) */
+#stats{
+  position:absolute;bottom:68px;left:50%;transform:translateX(-50%);
+  display:flex;gap:14px;align-items:center;
+}
+.sbar{display:flex;gap:1px;}
+.sico{width:16px;height:16px;font-size:13px;line-height:16px;text-align:center;}
+
+/* FPS + Day counter */
+#fps{position:absolute;top:6px;left:8px;color:#fff;font-size:12px;text-shadow:1px 1px 2px #000;opacity:.8;}
+#daytxt{position:absolute;top:6px;right:8px;color:#fff;font-size:12px;text-shadow:1px 1px 2px #000;opacity:.8;}
+
+/* Block break progress */
+#bprog{
+  position:absolute;top:calc(50% + 28px);left:50%;transform:translateX(-50%);
+  width:110px;height:9px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.6);
+  border-radius:5px;overflow:hidden;display:none;
+}
+#bfill{height:100%;background:linear-gradient(90deg,#c0411a,#f0821a);width:0%;}
+
+/* Block name tooltip */
+#bname{
+  position:absolute;bottom:72px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.75);font-size:12px;text-shadow:1px 1px 1px #000;
+  white-space:nowrap;opacity:0;transition:opacity .3s;
+}
+
+/* Underwater tint */
+#watertint{
+  position:absolute;inset:0;background:rgba(0,40,120,.45);
+  pointer-events:none;display:none;
+}
+
+/* Damage flash */
+#dmgflash{
+  position:absolute;inset:0;background:rgba(200,0,0,0);
+  pointer-events:none;transition:background .15s;
+}
+
+/* ============================================================
+   TOUCH CONTROLS
+============================================================ */
+#tc{display:none;position:fixed;inset:0;z-index:500;pointer-events:none;}
+
+/* Look area — right side of screen */
+#lookzone{
+  position:absolute;top:0;left:190px;right:0;bottom:80px;
+  pointer-events:all;
+  /* background:rgba(255,0,0,.04); uncomment to debug */
+}
+
+/* Joystick */
+#jbase{
+  position:absolute;bottom:85px;left:25px;
+  width:115px;height:115px;
+  background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);
+  border-radius:50%;pointer-events:all;
+}
+#jthumb{
+  position:absolute;width:46px;height:46px;
+  background:rgba(255,255,255,.42);border:2px solid rgba(255,255,255,.6);
+  border-radius:50%;top:34.5px;left:34.5px;pointer-events:none;
+  transition:none;
+}
+
+/* Action buttons */
+.abtn{
+  position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;pointer-events:all;
+  font-family:inherit;cursor:pointer;text-align:center;line-height:1.2;
+  text-shadow:1px 1px 1px rgba(0,0,0,.7);
+  transition:filter .08s;
+}
+.abtn:active{filter:brightness(1.4);}
+#bjump {bottom:178px;right:28px; width:64px;height:64px;background:rgba(80,210,80,.45);}
+#bbreak{bottom:90px;  right:118px;width:70px;height:70px;background:rgba(210,55,55,.5);}
+#bplace{bottom:90px;  right:28px; width:70px;height:70px;background:rgba(55,100,210,.5);}
+#brun  {bottom:218px; left:25px;  width:54px;height:54px;background:rgba(210,155,40,.45);font-size:10px;}
+#binv  {top:8px;right:8px;width:52px;height:52px;background:rgba(80,80,120,.55);font-size:22px;border-radius:10px;}
+#bpause{
+  top:8px;left:50%;transform:translateX(-50%);
+  width:58px;height:30px;background:rgba(0,0,0,.45);
+  border-radius:7px;font-size:16px;
+}
+
+/* ============================================================
+   INVENTORY POPUP
+============================================================ */
+#invpop{max-width:88vw;}
+#invpop h3{font-size:18px;letter-spacing:3px;margin-bottom:12px;color:#8de050;}
+#invgrid{display:grid;grid-template-columns:repeat(6,50px);gap:4px;margin-bottom:12px;justify-content:center;}
+.islot{
+  width:50px;height:50px;border:2px solid #3a3a4a;border-radius:4px;
+  background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;pointer-events:all;
+}
+.islot:hover,.islot:active{border-color:#8de050;background:rgba(141,224,80,.1);}
+.islot canvas{width:38px;height:38px;image-rendering:pixelated;}
+
+/* ============================================================
+   RAIN OVERLAY CANVAS
+============================================================ */
+#rain{position:fixed;inset:0;z-index:350;pointer-events:none;display:none;}
+
+/* ============================================================
+   NOTIFICATION TOAST
+============================================================ */
+#toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.8);color:#8de050;font-size:13px;letter-spacing:1px;
+  padding:8px 18px;border-radius:6px;border:1px solid #3a3a4a;
+  z-index:8500;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;
+}

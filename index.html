@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>VoxelCraft</title>
+
+<!-- Game stylesheet -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     PORTRAIT WARNING — CSS media query shows this in portrait mode
+============================================================ -->
+<div id="orient">
+  <div class="ico">📱</div>
+  <p style="font-size:22px;font-weight:700">Rotate Your Device</p>
+  <p style="font-size:13px;color:#888">VoxelCraft requires landscape mode</p>
+</div>
+
+<!-- ============================================================
+     LOADING SCREEN
+============================================================ -->
+<div id="loading">
+  <h1>VOXELCRAFT</h1>
+  <div class="sub">MOBILE EDITION</div>
+  <div id="lbar"><div id="lfill"></div></div>
+  <div id="ltxt">Initializing engine…</div>
+</div>
+
+<!-- ============================================================
+     START MENU
+============================================================ -->
+<div id="startmenu">
+  <div class="title title-shadow">VOXELCRAFT</div>
+  <div class="edition">SURVIVAL SANDBOX</div>
+  <button class="mbtn" onclick="G.newGame()">▶ &nbsp;PLAY</button>
+  <button class="mbtn" onclick="G.loadGame()" style="margin-top:4px">📂 &nbsp;LOAD WORLD</button>
+  <button class="mbtn" onclick="showOv('settingsov')" style="margin-top:4px">⚙ &nbsp;SETTINGS</button>
+</div>
+
+<!-- ============================================================
+     THREE.JS GAME CANVAS (WebGL renders here)
+============================================================ -->
+<canvas id="c"></canvas>
+
+<!-- ============================================================
+     RAIN CANVAS (canvas-based rain particle system)
+============================================================ -->
+<canvas id="rain"></canvas>
+
+<!-- ============================================================
+     HUD — heads-up display shown while in game
+============================================================ -->
+<div id="hud">
+  <div id="watertint"></div>   <!-- blue tint when underwater -->
+  <div id="dmgflash"></div>    <!-- red flash on damage -->
+  <div id="xhair"></div>       <!-- crosshair -->
+  <div id="fps">FPS --</div>
+  <div id="daytxt">Day 1</div>
+  <div id="stats">
+    <div class="sbar" id="hpbar"></div>   <!-- health hearts -->
+    <div class="sbar" id="fgbar"></div>   <!-- hunger icons  -->
+  </div>
+  <div id="hotbar"></div>                 <!-- 9-slot hotbar -->
+  <div id="bprog"><div id="bfill"></div></div>  <!-- block break progress bar -->
+  <div id="bname"></div>                  <!-- selected block name tooltip -->
+</div>
+
+<!-- ============================================================
+     TOUCH CONTROLS
+============================================================ -->
+<div id="tc">
+  <div id="lookzone"></div>               <!-- right-side drag area for camera -->
+  <div id="jbase"><div id="jthumb"></div></div>  <!-- virtual joystick -->
+  <div class="abtn" id="bjump">JUMP</div>
+  <div class="abtn" id="bbreak">BREAK</div>
+  <div class="abtn" id="bplace">PLACE</div>
+  <div class="abtn" id="brun">RUN</div>
+  <div class="abtn" id="binv">🎒</div>
+  <div class="abtn" id="bpause">⏸</div>
+</div>
+
+<!-- ============================================================
+     PAUSE OVERLAY
+============================================================ -->
+<div class="ovlay" id="pauseov">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <button class="mbtn" onclick="G.resume()">▶ &nbsp;RESUME</button>
+    <div class="sep"></div>
+    <button class="mbtn" onclick="G.save()" style="margin-top:6px">💾 &nbsp;SAVE WORLD</button>
+    <button class="mbtn" onclick="showOv('settingsov')" style="margin-top:8px">⚙ &nbsp;SETTINGS</button>
+    <button class="mbtn" onclick="G.quit()" style="margin-top:8px">🏠 &nbsp;MAIN MENU</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     SETTINGS OVERLAY
+============================================================ -->
+<div class="ovlay" id="settingsov">
+  <div class="panel">
+    <h2>SETTINGS</h2>
+    <div class="row">
+      <span>Render Distance</span>
+      <input type="range" id="s-rd" min="2" max="5" value="3"
+             oninput="G.setRD(+this.value);document.getElementById('rdv').textContent=this.value">
+      <span class="val" id="rdv">3</span>
+    </div>
+    <div class="row">
+      <span>Look Speed</span>
+      <input type="range" id="s-ls" min="1" max="10" value="5"
+             oninput="document.getElementById('lsv').textContent=this.value">
+      <span class="val" id="lsv">5</span>
+    </div>
+    <div class="row">
+      <span>FOV</span>
+      <input type="range" id="s-fov" min="55" max="110" value="75"
+             oninput="G.setFOV(+this.value);document.getElementById('fovv').textContent=this.value">
+      <span class="val" id="fovv">75</span>
+    </div>
+    <div class="row">
+      <span>Weather</span>
+      <input type="checkbox" id="s-wx" checked>
+    </div>
+    <div class="sep"></div>
+    <button class="mbtn" onclick="closeSettings()">✓ &nbsp;DONE</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     INVENTORY OVERLAY
+============================================================ -->
+<div class="ovlay" id="invov">
+  <div class="panel" id="invpop">
+    <h3>SELECT BLOCK</h3>
+    <div id="invgrid"></div>
+    <button class="mbtn" onclick="closeOv('invov')" style="margin-top:6px">✓ &nbsp;CLOSE</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOAST NOTIFICATION
+============================================================ -->
+<div id="toast"></div>
+
+<!-- ============================================================
+     SCRIPTS — Three.js CDN must load before game.js
+============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+
+</body>
+</html>
